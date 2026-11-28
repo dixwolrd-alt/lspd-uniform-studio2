@@ -1,0 +1,787 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LSPD Uniform Studio</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #0b111b;
+    color: #e8edf5;
+    min-height: 100vh;
+}
+
+header {
+    height: 75px;
+    background: #101a29;
+    border-bottom: 1px solid #25344a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    background: #c59b45;
+    color: #111827;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 19px;
+}
+
+.logo h1 {
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    display: block;
+    font-size: 10px;
+    color: #8796aa;
+    margin-top: 4px;
+    letter-spacing: 2px;
+}
+
+.header-status {
+    color: #8da1b9;
+    font-size: 12px;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr) 250px;
+    gap: 20px;
+    padding: 25px;
+    max-width: 1700px;
+    margin: auto;
+}
+
+.panel {
+    background: #111c2b;
+    border: 1px solid #26364b;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 18px;
+    border-bottom: 1px solid #26364b;
+}
+
+.panel-header h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.panel-header p {
+    color: #8292a8;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.decorations-list {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    max-height: 690px;
+    overflow-y: auto;
+}
+
+.decoration {
+    background: #182538;
+    border: 1px solid #2a3b52;
+    border-radius: 7px;
+    padding: 9px;
+    cursor: pointer;
+    transition: .2s;
+    min-width: 0;
+}
+
+.decoration:hover {
+    border-color: #c59b45;
+    background: #203047;
+}
+
+.decoration.selected {
+    border-color: #c59b45;
+    background: #29344a;
+}
+
+.decoration-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+    gap: 5px;
+}
+
+.decoration-name {
+    font-size: 10px;
+    color: #dce5ef;
+}
+
+.decoration input {
+    accent-color: #c59b45;
+    cursor: pointer;
+}
+
+.decoration img {
+    width: 100%;
+    height: 49px;
+    object-fit: contain;
+}
+
+.preview-panel {
+    min-width: 0;
+}
+
+.preview-content {
+    padding: 20px;
+}
+
+.canvas-container {
+    background:
+        linear-gradient(45deg, #182334 25%, transparent 25%),
+        linear-gradient(-45deg, #182334 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #182334 75%),
+        linear-gradient(-45deg, transparent 75%, #182334 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    border: 1px solid #34445b;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+}
+
+canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.preview-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    color: #8292a8;
+    font-size: 11px;
+}
+
+.settings {
+    padding: 18px;
+}
+
+.setting-group {
+    margin-bottom: 22px;
+}
+
+.setting-group label {
+    display: block;
+    color: #aab8ca;
+    font-size: 11px;
+    margin-bottom: 9px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+
+.setting-group input {
+    width: 100%;
+    background: #0b1421;
+    border: 1px solid #33465f;
+    border-radius: 6px;
+    padding: 12px;
+    color: white;
+    outline: none;
+    font-size: 14px;
+}
+
+.setting-group input:focus {
+    border-color: #c59b45;
+}
+
+.counter {
+    background: #182538;
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.counter-title {
+    color: #899bb1;
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+.counter-number {
+    font-size: 25px;
+    font-weight: bold;
+    margin-top: 5px;
+    color: #d4ad61;
+}
+
+button {
+    width: 100%;
+    border: none;
+    padding: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 11px;
+    letter-spacing: .7px;
+    transition: .2s;
+}
+
+.download-btn {
+    background: #c59b45;
+    color: #111827;
+}
+
+.download-btn:hover {
+    background: #dfb85f;
+}
+
+.clear-btn {
+    margin-top: 9px;
+    background: #25354a;
+    color: #dbe5f1;
+}
+
+.clear-btn:hover {
+    background: #344a65;
+}
+
+.info {
+    margin-top: 20px;
+    color: #8292a8;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.error {
+    color: #ff7777;
+    font-size: 11px;
+    margin-top: 10px;
+    line-height: 1.5;
+}
+
+@media(max-width: 1100px) {
+    .container {
+        grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    .settings-panel {
+        grid-column: 1 / -1;
+    }
+}
+
+@media(max-width: 700px) {
+    header {
+        padding: 0 15px;
+    }
+
+    .container {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    .settings-panel {
+        grid-column: auto;
+    }
+
+    .decorations-list {
+        max-height: 400px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">LSPD</div>
+        <div>
+            <h1>UNIFORM STUDIO</h1>
+            <span>LOS SANTOS POLICE DEPARTMENT</span>
+        </div>
+    </div>
+
+    <div class="header-status">
+        UNIFORM CUSTOMIZATION SYSTEM
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Condecoraciones</h2>
+            <p>Selecciona las condecoraciones que deseas utilizar</p>
+        </div>
+
+        <div class="decorations-list" id="decorationsList"></div>
+    </section>
+
+    <section class="panel preview-panel">
+        <div class="panel-header">
+            <h2>Vista previa del uniforme</h2>
+            <p>Visualiza los cambios realizados en tiempo real</p>
+        </div>
+
+        <div class="preview-content">
+            <div class="canvas-container">
+                <canvas id="uniformCanvas"></canvas>
+            </div>
+
+            <div class="preview-footer">
+                <span>PREVIEW EN TIEMPO REAL</span>
+                <span id="previewStatus">Cargando uniforme...</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel settings-panel">
+        <div class="panel-header">
+            <h2>Configuración</h2>
+            <p>Personalización de identificación</p>
+        </div>
+
+        <div class="settings">
+
+            <div class="counter">
+                <div class="counter-title">
+                    Condecoraciones seleccionadas
+                </div>
+                <div class="counter-number" id="counter">0 / 23</div>
+            </div>
+
+            <div class="setting-group">
+                <label for="plateNumber">Número de placa</label>
+                <input
+                    type="text"
+                    id="plateNumber"
+                    value="00000"
+                    maxlength="10"
+                    placeholder="Número de placa"
+                >
+            </div>
+
+            <div class="setting-group">
+                <label for="rankInput">Rango del oficial</label>
+                <input
+                    type="text"
+                    id="rankInput"
+                    value="POLICE OFFICER"
+                    maxlength="25"
+                    placeholder="Ej. SERGEANT"
+                >
+            </div>
+
+            <button class="download-btn" id="downloadBtn">
+                DESCARGAR UNIFORME PNG
+            </button>
+
+            <button class="clear-btn" id="clearBtn">
+                QUITAR TODAS LAS CONDECORACIONES
+            </button>
+
+            <div class="info">
+                <p>
+                    Las condecoraciones se organizan automáticamente.
+                    Se permite un máximo de cuatro por fila.
+                </p>
+                <br>
+                <p>
+                    La imagen base del uniforme no se modifica.
+                </p>
+            </div>
+
+            <div class="error" id="errorMessage"></div>
+
+        </div>
+    </section>
+
+</main>
+
+<script>
+const canvas = document.getElementById("uniformCanvas");
+const ctx = canvas.getContext("2d");
+
+const decorationsList = document.getElementById("decorationsList");
+const counter = document.getElementById("counter");
+const plateInput = document.getElementById("plateNumber");
+const rankInput = document.getElementById("rankInput");
+const previewStatus = document.getElementById("previewStatus");
+const errorMessage = document.getElementById("errorMessage");
+
+const fondo = new Image();
+
+const TOTAL_DECORACIONES = 23;
+
+const BASE_WIDTH = 796;
+const BASE_HEIGHT = 254;
+
+const MAX_POR_FILA = 4;
+
+const ANCHO_CONDECORACION = 105;
+const ALTO_CONDECORACION = 25;
+
+const ESPACIO_X = 108;
+const ESPACIO_Y = 30;
+
+const INICIO_X = 310;
+const INICIO_Y = 35;
+
+const PLACA_X = 132;
+const PLACA_Y = 195;
+
+// POSICIÓN Y CONFIGURACIÓN DEL RANGO.
+const RANGO_X = 132;
+const RANGO_Y = 88;
+const RANGO_RADIO = 51;
+const RANGO_TAMANO = 13;
+
+let escala = 1;
+let fondoCargado = false;
+
+const condecoraciones = [];
+
+function mostrarError(mensaje) {
+    errorMessage.textContent = mensaje;
+}
+
+// Cargar imagen base.
+fondo.onload = function() {
+    canvas.width = fondo.naturalWidth;
+    canvas.height = fondo.naturalHeight;
+
+    escala = canvas.width / BASE_WIDTH;
+
+    fondoCargado = true;
+    previewStatus.textContent = "Uniforme cargado";
+
+    dibujarUniforme();
+};
+
+fondo.onerror = function() {
+    previewStatus.textContent = "Error al cargar";
+    mostrarError(
+        "No se pudo cargar unifrom.png. Comprueba que esté junto a index.html."
+    );
+};
+
+fondo.src = "unifrom.png";
+
+// Crear las 23 condecoraciones.
+function cargarCondecoraciones() {
+
+    for (let i = 1; i <= TOTAL_DECORACIONES; i++) {
+
+        const numero = String(i).padStart(2, "0");
+        const imagen = new Image();
+
+        const decoracion = {
+            id: i,
+            numero: numero,
+            imagen: imagen,
+            seleccionada: false,
+            cargada: false
+        };
+
+        imagen.onload = function() {
+            decoracion.cargada = true;
+
+            if (decoracion.seleccionada) {
+                dibujarUniforme();
+            }
+        };
+
+        imagen.onerror = function() {
+            decoracion.cargada = false;
+        };
+
+        imagen.src = `ondecoration/${numero}.png`;
+
+        condecoraciones.push(decoracion);
+    }
+
+    crearLista();
+}
+
+// Crear panel de selección.
+function crearLista() {
+
+    decorationsList.innerHTML = "";
+
+    condecoraciones.forEach(decoracion => {
+
+        const elemento = document.createElement("label");
+
+        elemento.className = "decoration";
+
+        elemento.innerHTML = `
+            <div class="decoration-top">
+                <span class="decoration-name">
+                    Condecoración ${decoracion.numero}
+                </span>
+
+                <input
+                    type="checkbox"
+                    data-id="${decoracion.id}"
+                >
+            </div>
+
+            <img
+                src="ondecoration/${decoracion.numero}.png"
+                alt="Condecoración ${decoracion.numero}"
+            >
+        `;
+
+        const checkbox = elemento.querySelector("input");
+
+        checkbox.addEventListener("change", function() {
+
+            decoracion.seleccionada = checkbox.checked;
+
+            elemento.classList.toggle(
+                "selected",
+                checkbox.checked
+            );
+
+            actualizarContador();
+            dibujarUniforme();
+        });
+
+        decorationsList.appendChild(elemento);
+    });
+
+}
+
+// Contador.
+function actualizarContador() {
+
+    const cantidad = condecoraciones.filter(
+        d => d.seleccionada
+    ).length;
+
+    counter.textContent = `${cantidad} / ${TOTAL_DECORACIONES}`;
+}
+
+// Dibujar todas las capas.
+function dibujarUniforme() {
+
+    if (!fondoCargado) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.drawImage(
+        fondo,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    dibujarCondecoraciones();
+    dibujarPlaca();
+    dibujarRango();
+}
+
+// Dibujar condecoraciones.
+function dibujarCondecoraciones() {
+
+    const seleccionadas = condecoraciones.filter(
+        d => d.seleccionada && d.cargada
+    );
+
+    seleccionadas.forEach((decoracion, index) => {
+
+        const columna = index % MAX_POR_FILA;
+        const fila = Math.floor(index / MAX_POR_FILA);
+
+        const x = (INICIO_X + columna * ESPACIO_X) * escala;
+        const y = (INICIO_Y + fila * ESPACIO_Y) * escala;
+
+        ctx.drawImage(
+            decoracion.imagen,
+            x,
+            y,
+            ANCHO_CONDECORACION * escala,
+            ALTO_CONDECORACION * escala
+        );
+
+    });
+
+}
+
+// Dibujar número de placa.
+function dibujarPlaca() {
+
+    const numero = plateInput.value || "";
+
+    ctx.save();
+
+    ctx.font = `bold ${24 * escala}px Arial`;
+    ctx.fillStyle = "#101a56";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+        numero,
+        PLACA_X * escala,
+        PLACA_Y * escala
+    );
+
+    ctx.restore();
+}
+
+// DIBUJAR RANGO EN ARCO.
+function dibujarRango() {
+
+    const texto = rankInput.value.toUpperCase();
+
+    if (!texto) return;
+
+    ctx.save();
+
+    const centroX = RANGO_X * escala;
+    const centroY = RANGO_Y * escala;
+    const radio = RANGO_RADIO * escala;
+
+    ctx.font = `bold ${RANGO_TAMANO * escala}px Arial`;
+    ctx.fillStyle = "#101a56";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const letras = [...texto];
+    const anchoTotal = ctx.measureText(texto).width;
+
+    const anguloTotal = anchoTotal / radio;
+    const anguloInicial = -Math.PI / 2 - anguloTotal / 2;
+
+    let anchoAcumulado = 0;
+
+    letras.forEach(letra => {
+
+        const anchoLetra = ctx.measureText(letra).width;
+
+        const angulo = anguloInicial +
+            (anchoAcumulado + anchoLetra / 2) / radio;
+
+        const x = centroX + Math.cos(angulo) * radio;
+        const y = centroY + Math.sin(angulo) * radio;
+
+        ctx.save();
+
+        ctx.translate(x, y);
+        ctx.rotate(angulo + Math.PI / 2);
+
+        ctx.fillText(letra, 0, 0);
+
+        ctx.restore();
+
+        anchoAcumulado += anchoLetra;
+    });
+
+    ctx.restore();
+}
+
+// Actualizar placa.
+plateInput.addEventListener("input", function() {
+    dibujarUniforme();
+});
+
+// Actualizar rango en tiempo real.
+rankInput.addEventListener("input", function() {
+    dibujarUniforme();
+});
+
+// Quitar todas las condecoraciones.
+document.getElementById("clearBtn").addEventListener("click", function() {
+
+    condecoraciones.forEach(decoracion => {
+        decoracion.seleccionada = false;
+    });
+
+    document.querySelectorAll(".decoration").forEach(elemento => {
+        elemento.classList.remove("selected");
+
+        const checkbox = elemento.querySelector("input");
+        checkbox.checked = false;
+    });
+
+    actualizarContador();
+    dibujarUniforme();
+});
+
+// DESCARGAR UNIFORME PNG - CORREGIDO.
+document.getElementById("downloadBtn").addEventListener("click", function() {
+
+    if (!fondoCargado) {
+        mostrarError("Primero debes cargar la imagen del uniforme.");
+        return;
+    }
+
+    mostrarError("");
+
+    canvas.toBlob(function(blob) {
+
+        if (!blob) {
+            mostrarError("No se pudo generar la imagen PNG.");
+            return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const enlace = document.createElement("a");
+
+        const placa = plateInput.value.trim() || "sin_placa";
+
+        enlace.href = url;
+        enlace.download = `LSPD_Uniforme_${placa}.png`;
+
+        document.body.appendChild(enlace);
+        enlace.click();
+        document.body.removeChild(enlace);
+
+        setTimeout(function() {
+            URL.revokeObjectURL(url);
+        }, 1000);
+
+    }, "image/png");
+
+});
+
+// Inicialización.
+cargarCondecoraciones();
+actualizarContador();
+
+</script>
+
+</body>
+</html>
