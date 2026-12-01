@@ -109,6 +109,94 @@ header {
     overflow-y: auto;
 }
 
+.ribbon-section {
+    border-top: 1px solid #26364b;
+}
+
+.ribbon-section-header {
+    padding: 15px 18px 8px;
+}
+
+.ribbon-section-header h3 {
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.ribbon-section-header p {
+    color: #8292a8;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.ribbons-list {
+    padding: 10px 12px 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.ribbon-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2a3b52;
+    border-radius: 7px;
+    background: #182538;
+    cursor: pointer;
+}
+
+.ribbon-option.selected {
+    border-color: #c59b45;
+    background: #29344a;
+}
+
+.ribbon-option input {
+    accent-color: #c59b45;
+    cursor: pointer;
+}
+
+.ribbon-option img {
+    width: 48px;
+    height: 25px;
+    object-fit: contain;
+}
+
+.ribbon-fallback {
+    display: none;
+    min-width: 48px;
+    color: #d4ad61;
+    font-size: 11px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.ribbon-option img.image-missing + .ribbon-fallback {
+    display: block;
+}
+
+.ribbon-tools {
+    padding: 0 12px 14px;
+    color: #8292a8;
+    font-size: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.ribbon-tools button {
+    width: auto;
+    padding: 7px 10px;
+    background: #25354a;
+    color: #dbe5f1;
+    font-size: 9px;
+}
+
 .decoration {
     background: #182538;
     border: 1px solid #2a3b52;
@@ -346,6 +434,20 @@ button {
         </div>
 
         <div class="decorations-list" id="decorationsList"></div>
+
+        <div class="ribbon-section">
+            <div class="ribbon-section-header">
+                <h3>Ribbons</h3>
+                <p>Selecciona las cintas que llevará el uniforme</p>
+            </div>
+
+            <div class="ribbons-list" id="ribbonsList"></div>
+
+            <div class="ribbon-tools">
+                <span id="ribbonCounter">0 / 8 Ribbons</span>
+                <button type="button" id="clearRibbonsBtn">QUITAR RIBBONS</button>
+            </div>
+        </div>
     </section>
 
     <section class="panel preview-panel">
@@ -434,6 +536,8 @@ const canvas = document.getElementById("uniformCanvas");
 const ctx = canvas.getContext("2d");
 
 const decorationsList = document.getElementById("decorationsList");
+const ribbonsList = document.getElementById("ribbonsList");
+const ribbonCounter = document.getElementById("ribbonCounter");
 const counter = document.getElementById("counter");
 const plateInput = document.getElementById("plateNumber");
 const rankInput = document.getElementById("rankInput");
@@ -443,6 +547,7 @@ const errorMessage = document.getElementById("errorMessage");
 const fondo = new Image();
 
 const TOTAL_DECORACIONES = 23;
+const TOTAL_RIBBONS = 8;
 
 const BASE_WIDTH = 796;
 const BASE_HEIGHT = 254;
@@ -458,6 +563,13 @@ const ESPACIO_Y = 30;
 const INICIO_X = 310;
 const INICIO_Y = 35;
 
+// CONFIGURACIÓN DE LOS RIBBONS.
+// Aumenta RIBBON_ESCALA para agrandarlos sin deformarlos.
+// Aumenta RIBBON_INICIO_Y para bajarlos.
+// Disminuye RIBBON_INICIO_Y para subirlos.
+const RIBBON_ESCALA = 2.5;
+const RIBBON_INICIO_Y = 280;
+
 const PLACA_X = 132;
 const PLACA_Y = 195;
 
@@ -471,6 +583,7 @@ let escala = 1;
 let fondoCargado = false;
 
 const condecoraciones = [];
+const ribbons = [];
 
 function mostrarError(mensaje) {
     errorMessage.textContent = mensaje;
@@ -491,6 +604,7 @@ fondo.onload = function() {
 
 fondo.onerror = function() {
     previewStatus.textContent = "Error al cargar";
+
     mostrarError(
         "No se pudo cargar unifrom.png. Comprueba que esté junto a index.html."
     );
@@ -534,7 +648,115 @@ function cargarCondecoraciones() {
     crearLista();
 }
 
-// Crear panel de selección.
+// Cargar los 8 Ribbons.
+// Archivos esperados: ribbons/1R.png ... ribbons/8R.png
+function cargarRibbons() {
+
+    for (let i = 1; i <= TOTAL_RIBBONS; i++) {
+
+        const nombre = `${i}R`;
+        const imagen = new Image();
+
+        const ribbon = {
+            id: i,
+            nombre,
+            imagen,
+            seleccionada: false,
+            cargada: false
+        };
+
+        imagen.onload = function() {
+            ribbon.cargada = true;
+
+            if (ribbon.seleccionada) {
+                dibujarUniforme();
+            }
+        };
+
+        imagen.onerror = function() {
+            ribbon.cargada = false;
+        };
+
+        imagen.src = `ribbons/${nombre}.png`;
+
+        ribbons.push(ribbon);
+    }
+
+    crearListaRibbons();
+    actualizarContadorRibbons();
+}
+
+// Crear panel de selección de Ribbons.
+function crearListaRibbons() {
+
+    ribbonsList.innerHTML = "";
+
+    ribbons.forEach(ribbon => {
+
+        const elemento = document.createElement("label");
+        elemento.className = "ribbon-option";
+
+        elemento.innerHTML = `
+            <input type="checkbox" aria-label="Seleccionar ${ribbon.nombre}">
+            <img src="ribbons/${ribbon.nombre}.png" alt="${ribbon.nombre}">
+            <span class="ribbon-fallback">${ribbon.nombre}</span>
+            <span class="decoration-name">${ribbon.nombre}</span>
+        `;
+
+        const imagen = elemento.querySelector("img");
+
+        imagen.addEventListener("error", function() {
+            imagen.classList.add("image-missing");
+        });
+
+        const checkbox = elemento.querySelector("input");
+
+        checkbox.addEventListener("change", function() {
+
+            // Solo se permite un Ribbon seleccionado a la vez.
+            if (checkbox.checked) {
+
+                ribbons.forEach(otro => {
+                    otro.seleccionada = false;
+                });
+
+                document.querySelectorAll(".ribbon-option").forEach(opcion => {
+
+                    opcion.classList.remove("selected");
+
+                    const otroCheckbox = opcion.querySelector("input");
+
+                    if (otroCheckbox) {
+                        otroCheckbox.checked = false;
+                    }
+                });
+
+                ribbon.seleccionada = true;
+                checkbox.checked = true;
+                elemento.classList.add("selected");
+
+            } else {
+
+                ribbon.seleccionada = false;
+                elemento.classList.remove("selected");
+            }
+
+            actualizarContadorRibbons();
+            dibujarUniforme();
+        });
+
+        ribbonsList.appendChild(elemento);
+    });
+}
+
+function actualizarContadorRibbons() {
+
+    const cantidad = ribbons.filter(r => r.seleccionada).length;
+
+    ribbonCounter.textContent = `${cantidad} / ${TOTAL_RIBBONS} Ribbons`;
+}
+
+// Crear panel de selección de condecoraciones.
 function crearLista() {
 
     decorationsList.innerHTML = "";
@@ -580,10 +802,9 @@ function crearLista() {
 
         decorationsList.appendChild(elemento);
     });
-
 }
 
-// Contador.
+// Contador de condecoraciones.
 function actualizarContador() {
 
     const cantidad = condecoraciones.filter(
@@ -609,6 +830,7 @@ function dibujarUniforme() {
     );
 
     dibujarCondecoraciones();
+    dibujarRibbons();
     dibujarPlaca();
     dibujarRango();
 }
@@ -635,9 +857,39 @@ function dibujarCondecoraciones() {
             ANCHO_CONDECORACION * escala,
             ALTO_CONDECORACION * escala
         );
-
     });
+}
 
+// Dibujar un único Ribbon seleccionado, centrado y sin deformarlo.
+function dibujarRibbons() {
+
+    const ribbon = ribbons.find(r => r.seleccionada && r.cargada);
+
+    if (!ribbon) return;
+
+    // Obtener las dimensiones originales de la imagen.
+    const anchoOriginal = ribbon.imagen.naturalWidth;
+    const altoOriginal = ribbon.imagen.naturalHeight;
+
+    if (!anchoOriginal || !altoOriginal) return;
+
+    // Aumentar proporcionalmente sin deformar la imagen.
+    const ancho = anchoOriginal * RIBBON_ESCALA * escala;
+    const alto = altoOriginal * RIBBON_ESCALA * escala;
+
+    // Centrar automáticamente en el uniforme.
+    const x = (canvas.width - ancho) / 2;
+
+    // Posición vertical ajustable.
+    const y = RIBBON_INICIO_Y * escala;
+
+    ctx.drawImage(
+        ribbon.imagen,
+        x,
+        y,
+        ancho,
+        alto
+    );
 }
 
 // Dibujar número de placa.
@@ -661,7 +913,7 @@ function dibujarPlaca() {
     ctx.restore();
 }
 
-// DIBUJAR RANGO EN ARCO.
+// Dibujar rango en arco.
 function dibujarRango() {
 
     const texto = rankInput.value.toUpperCase();
@@ -730,6 +982,7 @@ document.getElementById("clearBtn").addEventListener("click", function() {
     });
 
     document.querySelectorAll(".decoration").forEach(elemento => {
+
         elemento.classList.remove("selected");
 
         const checkbox = elemento.querySelector("input");
@@ -740,7 +993,24 @@ document.getElementById("clearBtn").addEventListener("click", function() {
     dibujarUniforme();
 });
 
-// DESCARGAR UNIFORME PNG - CORREGIDO.
+// Quitar únicamente los Ribbons seleccionados.
+document.getElementById("clearRibbonsBtn").addEventListener("click", function() {
+
+    ribbons.forEach(ribbon => {
+        ribbon.seleccionada = false;
+    });
+
+    document.querySelectorAll(".ribbon-option").forEach(elemento => {
+
+        elemento.classList.remove("selected");
+        elemento.querySelector("input").checked = false;
+    });
+
+    actualizarContadorRibbons();
+    dibujarUniforme();
+});
+
+// Descargar uniforme PNG.
 document.getElementById("downloadBtn").addEventListener("click", function() {
 
     if (!fondoCargado) {
@@ -774,11 +1044,11 @@ document.getElementById("downloadBtn").addEventListener("click", function() {
         }, 1000);
 
     }, "image/png");
-
 });
 
 // Inicialización.
 cargarCondecoraciones();
+cargarRibbons();
 actualizarContador();
 
 </script>
